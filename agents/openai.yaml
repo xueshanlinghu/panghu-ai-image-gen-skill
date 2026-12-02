@@ -1,0 +1,4 @@
+interface:
+  display_name: "胖狐 AI 图片生成"
+  short_description: "Nbility 优先、胖狐 AI 备用，生成与编辑图片、GIF、SVG，支持异步任务恢复"
+  default_prompt: "帮我根据描述生成一张图片，优先使用 Nbility。"

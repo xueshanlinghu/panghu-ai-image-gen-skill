@@ -1,84 +1,91 @@
-<p align="center">
-  <h1 align="center">🦊 胖狐AI图片生成技能</h1>
-  <p align="center">Hermes Agent 技能 | 支持 GPT Image 2.5 的文生图/图生图工具</p>
-</p>
+# 胖狐 AI 图片生成技能 v2.0.0
 
----
+Hermes Agent 图片生成 Skill，支持 Nbility 主站与胖狐 AI 备用站。文生图默认 GPT Image 2.6 Flare，图生图默认 GPT Image 2.6 Sunburst。支持 4K、透明背景、多图参考、原生 GIF/SVG、异步任务及恢复。保留 v1.4.1 的模型偏好和命令入口。
 
-## 项目简介
-这是一个为 Hermes Agent 开发的图片生成技能，对接胖狐AI图片接口，支持文生图、图生图/图片编辑和最高4K分辨率。
+## 安装及配置
 
-当前支持模型：
-- `gpt-image-2.5-flare`：文生图推荐默认，速度更快。
-- `gpt-image-2.5-sunburst`：图生图/编辑推荐默认，精准控制更强。
-- `gpt-image-2`：继续兼容，可按需指定。
+Python 3.9+，Windows / macOS / Linux。
 
-首次使用时，Agent 会向用户简要说明 Flare / Sunburst 的区别并完成一次默认模型选择；偏好写入本地 `.panghu-image-models.json`，以后可以单次临时切换，也可以长期修改默认值。
-
-## 核心特性
-- 文生图默认 `gpt-image-2.5-flare`
-- 图生图默认 `gpt-image-2.5-sunburst`
-- 支持首次 onboarding 与长期模型偏好
-- 兼容 `gpt-image-2`
-- 支持 4K、多比例、透明背景、自动保存和提示词模板
-
-## 安装
 ```bash
 cd ~/.hermes/skills/media/
 git clone https://github.com/xueshanlinghu/panghu-ai-image-gen-skill.git
 cd panghu-ai-image-gen-skill
-cp .env.example .env
-pip install requests python-dotenv
+pip install -r requirements.txt
 ```
 
-在 `.env` 填写：
+从 `.env.example` 复制出 `.env`（Windows PowerShell 可用 `Copy-Item .env.example .env`），填写真实 Key：
+
 ```env
-PANGHU_API_KEY=你的API密钥
+NBILITY_API_KEY=
+PANGHU_API_KEY=
+IMAGE_PROVIDER=auto
+IMAGE_AUTO_FALLBACK=true
 ```
 
-## 使用
-直接对 Hermes 说：
-- “帮我生成一张赛博朋克城市夜景的4K电脑壁纸”
-- “给我做一个透明背景的狐狸logo”
-- “帮我修改这张图，给小猫加个圣诞帽”
-- “这一次用 Sunburst 生成”
-- “以后文生图都用 Sunburst”
+Nbility 注册及获取 Key：[https://surl.id/1uNmg07bP1](https://surl.id/1uNmg07bP1)。普通分组即可，4K 无需额外配置密钥。仅配置胖狐 AI 的老用户仍能正常使用；已有两个 Key 时默认 Nbility。请勿提交或分享 `.env`、`.tasks/` 或真实 Key。
 
-首次生成前会完成一次模型偏好设置；之后自动沿用。
+已有安装升级时备份原目录、`.env` 和 `.panghu-image-models.json`，覆盖代码文件但保留本地配置及生成结果，然后 `pip install -r requirements.txt`。首次配置后执行 `python scripts/generate.py --check-config`。
 
-## 高级手动调用
+## 常见用法
+
+直接对 Hermes 说：“帮我生成一张4K雪山壁纸”“把这张图的小猫变成白色，其他地方不变”“参考第二张图的风格，保持第一张人物不变”“生成一只狐狸跳跃的 GIF”“生成一个 SVG 矢量狐狸 Logo”“恢复刚才断开的图片任务”。
+
+## 手动调用
+
 ```bash
-# 文生图：默认自动选择 Flare
-python scripts/generate.py --prompt "星空雪山"
+# 不发送付费请求，检查配置及模型映射
+python scripts/generate.py --check-config
+python scripts/generate.py --list-models
+python scripts/generate.py --dry-run --prompt "雪山"
 
-# 图生图：默认自动选择 Sunburst
-python scripts/generate.py --prompt "把猫变成白色" --image ./input.jpg
+# 文生图 / 多图编辑
+python scripts/generate.py --prompt "雪山壁纸" --size 3840x2160
+python scripts/generate.py --prompt "保留主图人物，参考第二张图的服装" --image main.jpg --image-extra reference.png
 
-# 单次临时改模型
-python scripts/generate.py --prompt "产品海报" --model gpt-image-2.5-sunburst
+# 原生 GIF / SVG（文生图实测通过，尺寸自动）
+python scripts/generate.py --prompt "蓝色小球循环弹跳" --output_format gif
+python scripts/generate.py --prompt "简约狐狸矢量Logo" --output_format svg
 
-# 长期修改默认模型
-python scripts/generate.py --set-text-model gpt-image-2.5-flare --set-edit-model gpt-image-2.5-sunburst
+# 显式指定模型或站点（指定站点不自动切换）
+python scripts/generate.py --prompt "产品海报" --model gpt-image-2-6-sunburst
+python scripts/generate.py --prompt "产品海报" --provider panghu
 
-# 查看当前偏好
+# 修改长期偏好（各服务商独立）
+python scripts/generate.py --provider nbility --set-text-model gpt-image-2-6-flare --set-edit-model gpt-image-2-6-sunburst
+python scripts/generate.py --provider panghu --set-text-model gpt-image-2.5-flare
 python scripts/generate.py --show-model-config
+
+# 断点恢复：只查询原任务/重新下载，不提交新生图请求
+python scripts/generate.py --list-tasks
+python scripts/generate.py --resume
+python scripts/generate.py --resume LOCAL_TASK_ID
+python scripts/generate.py --resume-task NBILITY_TASK_ID
 ```
 
-## 本地配置
-`.panghu-image-models.json` 会在首次 onboarding 后生成，用于保存模型偏好。该文件已加入 `.gitignore`。
+`--provider auto` 默认优先 Nbility；`--no-fallback` 可禁止单次故障切换。仅在明确受理前拒绝且备用站兼容时切换，任何超时、未知状态、已取得任务 ID、内容审核拒绝或下载失败都不会触发重复生成。用户指定 2.6、GIF 或 SVG 时不会自动降级为 2.5/位图。详情见 [API 说明](references/api-notes.md)。
 
-## 目录结构
-```text
-panghu-ai-image-gen-skill/
-├── SKILL.md
-├── README.md
-├── .env.example
-├── .gitignore
-├── scripts/generate.py
-├── references/api-notes.md
-├── references/prompt-templates.md
-└── 生成结果/
+普通静态图片默认 3840x2160 + high；实测服务端有 2 像素偏差时保留原尺寸。需要精确像素可使用 `--exact-size`（比例偏差超过 1% 时不强制拉伸）。GIF/SVG 默认 `size=auto`；GIF 的多个返回文件会全部保存。SVG 仅保存通过保守安全检查的静态矢量内容。GIF/SVG 的参考图编辑输出尚未实测，默认不启用。
+
+## 测试
+
+离线测试不需要 Key、不会发起真实请求：
+
+```bash
+python -m unittest discover -s tests -v
 ```
 
-## 开源协议
+真实接口集成验收（仅在确认付费后执行，默认五个生成任务）：
+
+```bash
+python tests/live_smoke.py --run-paid
+```
+
+该脚本验证 4K、双参考图编辑、透明背景、GIF、SVG 以及 GET-only 恢复，使用独立本地测试目录。发回 `live-test-results/<本次目录>/report.json` 即可；不要分享 `.tasks/` 或 `.env`。`--cases 4k,gif` 可缩小付费测试范围。若有中断，使用 `python tests/live_smoke.py --resume live-test-results/<本次目录>` 仅恢复既有任务。真实调用费用以站点账单为准。
+
+## 测试边界
+
+2026-12-02 的 Nbility API 实测覆盖 2.6 Flare/Sunburst、普通分组 4K、单图与多图编辑、透明 PNG、1360 字符提示词、GIF（两文件、每个 9 帧）、SVG 和任务查询恢复。新版已使用脱敏响应样本和模拟异常回归验证；最终 Hermes/真实 Key 集成仍需在具备外网的本地环境完成。其他模型的实际生成、WebP/JPEG 输出转换、备用站真实调用及具体账单应按需进一步验证。
+
+## 许可证
+
 MIT License © 2026 雪山凌狐
