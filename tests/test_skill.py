@@ -320,6 +320,24 @@ class Regression(unittest.TestCase):
         self.assertNotIn('mock-nbility-key', json.dumps(report))
         self.assertNotIn('https://', json.dumps(report))
 
+    def test_provider_error_code_sanitization(self):
+        provider = p.Provider('nbility', 'mock-key')
+        req = {'model': 'gpt-image-2.6-flare', 'prompt': 'test', 'size': '16x16',
+               'quality': 'high', 'format': 'png', 'background': 'auto', 'images': []}
+        for code, expected, status, safe_switch in [
+            ('invalid_api_key', 'invalid_api_key', 401, True),
+            ('Bad code/with spaces!', 'bad_code_with_spaces_', 502, False),
+            ('x' * 100, 'x' * 80, 502, False),
+            ('', 'unknown', 502, False),
+        ]:
+            with self.subTest(code=code), patch('providers.requests.post', return_value=response(status, {'error': {'code': code}})) as post:
+                with self.assertRaises(p.ProviderError) as caught:
+                    provider.submit(req)
+                self.assertIn(str(status), str(caught.exception))
+                self.assertIn(expected, str(caught.exception))
+                self.assertEqual(caught.exception.safe_switch, safe_switch)
+                post.assert_called_once()
+
     def test_error_rejection_matrix(self):
         self.assertTrue(p.explicit_rejection(402, {'error': {'code': 'insufficient_quota'}}))
         self.assertTrue(p.explicit_rejection(404, {'error': {'code': 'model_not_found'}}))
