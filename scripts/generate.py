@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hermes image skill v2.0.1: two providers, durable recovery, safe failover."""
+"""Hermes image skill v2.0.2: two providers, durable recovery, safe failover."""
 import argparse
 import hashlib
 from email.utils import parsedate_to_datetime
@@ -130,14 +130,18 @@ def validate_request(args, model):
     if args.background == 'transparent' and fmt == 'jpeg':
         fmt = 'png'
         print('透明背景自动改用 PNG。')
-    size = args.size or ('auto' if fmt in ('gif', 'svg') else '3840x2160')
+    size = args.size if args.size is not None else ('auto' if fmt in ('gif', 'svg') else '3840x2160')
     size = size.lower().replace('\u00d7', 'x')
     if size != 'auto':
         if not re.fullmatch(r'[1-9]\d{0,4}x[1-9]\d{0,4}', size):
             raise ValueError('尺寸必须为 auto 或 宽x高')
         w, h = map(int, size.split('x'))
-        if max(w, h) > 3840 or w * h > 8_294_400:
-            raise ValueError('尺寸超出 4K 能力范围（最长边 3840，总像素 8294400）')
+        if w % 16 or h % 16:
+            raise ValueError('宽高必须均为 16 的倍数，请调整尺寸后再提交')
+        if max(w, h) > 3840:
+            raise ValueError('最长边不能超过 3840 像素，请调整尺寸后再提交')
+        if w * h > 8_294_400:
+            raise ValueError('总像素不能超过 8294400，请调整尺寸后再提交')
     if args.exact_size and (size == 'auto' or fmt in ('gif', 'svg')):
         raise ValueError('--exact-size 仅支持具有明确宽高的静态图')
     if args.save and args.no_save:
@@ -154,10 +158,6 @@ def check_provider_request(provider, req):
     if provider == 'panghu':
         if len(req['prompt']) > 32000:
             raise ValueError('胖狐 AI 提示词超过 32000 字符，请保留原意后精简')
-        if req['size'] != 'auto':
-            w, h = map(int, req['size'].split('x'))
-            if w % 16 or h % 16:
-                raise ValueError('胖狐 AI 的宽高必须为 16 的倍数，请调整后再提交')
 
 
 def public_summary(rec):
@@ -376,7 +376,7 @@ def parser_for():
     p.add_argument('--show-model-config', action='store_true')
     p.add_argument('--check-config', action='store_true')
     p.add_argument('--list-models', action='store_true')
-    p.add_argument('--size')
+    p.add_argument('--size', help='auto 或宽x高；宽高均为 16 的倍数，最长边不超过 3840，总像素不超过 8294400')
     p.add_argument('--quality', choices=('auto', 'high', 'medium', 'low'), default='high')
     p.add_argument('--background', choices=('auto', 'transparent', 'opaque'), default='auto')
     p.add_argument('--output_format', '--output-format', dest='output_format', choices=FORMATS)

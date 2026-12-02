@@ -82,7 +82,7 @@ def main():
     g.TASKS = root / '.tasks'; g.OUTPUT = root / 'images'; g.CONFIG = root / '.test-models.json'
     mapping_path, report_path = root / 'case-map.json', root / 'report.json'
     mapping = json.loads(mapping_path.read_text()) if args.resume else {}
-    report = json.loads(report_path.read_text()) if report_path.exists() else {'version': 'v2.0.1', 'cases': {}}
+    report = json.loads(report_path.read_text()) if report_path.exists() else {'version': 'v2.0.2', 'cases': {}}
     if not args.resume:
         try:
             models = Provider('nbility', g.key_for('nbility')).models()

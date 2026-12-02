@@ -106,6 +106,48 @@ class Regression(unittest.TestCase):
         self.assertIn(p.REGISTER, out)
         self.assertIn('gpt-image-2.5-flare', out)
 
+    def test_invalid_request_sizes_rejected_before_submission(self):
+        invalid = [
+            ('1500x500', '16'), ('1504x500', '16'), ('1500x512', '16'),
+            ('3856x16', '3840'), ('16x3856', '3840'),
+            ('3840x2176', '8294400'), ('2176x3840', '8294400'),
+            ('0x16', '尺寸'), ('16x0', '尺寸'), ('-16x16', '尺寸'),
+            ('16', '尺寸'), ('', '尺寸'), ('16.0x16', '尺寸'),
+        ]
+        with patch('providers.requests.post') as post, patch('providers.requests.get') as get:
+            for provider in ('auto', 'nbility', 'panghu'):
+                for dry_run in (True, False):
+                    for size, error in invalid:
+                        with self.subTest(provider=provider, dry_run=dry_run, size=size):
+                            extra = ['--dry-run'] if dry_run else []
+                            code, out = self.run_cli('--provider', provider, '--prompt', 'test', '--size=' + size, *extra)
+                            self.assertEqual(code, 1, out)
+                            self.assertIn(error, out)
+            post.assert_not_called()
+            get.assert_not_called()
+            self.assertFalse(g.TASKS.exists())
+
+    def test_valid_request_size_boundaries(self):
+        valid = [('3840x2160', '3840x2160'), ('2160x3840', '2160x3840'),
+                 ('2880x2880', '2880x2880'), ('2448x3264', '2448x3264'),
+                 ('16x16', '16x16'), ('3840x16', '3840x16'),
+                 ('1024×1024', '1024x1024'), ('1024X1024', '1024x1024'),
+                 ('auto', 'auto')]
+        with patch('providers.requests.post') as post, patch('providers.requests.get') as get:
+            for provider in ('auto', 'nbility', 'panghu'):
+                for size, expected in valid:
+                    with self.subTest(provider=provider, size=size):
+                        code, out = self.run_cli('--provider', provider, '--dry-run', '--prompt', 'test', '--size', size)
+                        self.assertEqual(code, 0, out)
+                        self.assertEqual(json.loads(out)['payload']['size'], expected)
+            for fmt in ('gif', 'svg'):
+                code, out = self.run_cli('--provider', 'nbility', '--dry-run', '--prompt', 'test', '--output_format', fmt)
+                self.assertEqual(code, 0, out)
+                self.assertEqual(json.loads(out)['payload']['size'], 'auto')
+            post.assert_not_called()
+            get.assert_not_called()
+            self.assertFalse(g.TASKS.exists())
+
     def test_legacy_preferences_migrate(self):
         g.CONFIG.write_text(json.dumps({'onboarding_completed': True, 'text_to_image_model': 'gpt-image-2', 'image_to_image_model': 'gpt-image-2.5-flare'}))
         code, out = self.run_cli('--set-text-model', 'gpt-image-2-6-sunburst')
@@ -136,8 +178,8 @@ class Regression(unittest.TestCase):
         a = self.root / 'a.jpg'; b = self.root / 'b.png'; c = self.root / 'c.webp'
         for path in (a, b, c):
             Image.new('RGB', (24, 16), 'white').save(path)
-        with patch('providers.requests.post', return_value=submitted('task_edit')) as post, patch('providers.requests.get', side_effect=[succeeded('task_edit', ['https://cdn.example.com/e.png']), response(200, raw=png((24, 16)))]) as get:
-            code, out = self.run_cli('--prompt', 'edit', '--image', str(a), '--image-extra', str(b), '--image-extra', str(c), '--size', '24x16')
+        with patch('providers.requests.post', return_value=submitted('task_edit')) as post, patch('providers.requests.get', side_effect=[succeeded('task_edit', ['https://cdn.example.com/e.png']), response(200, raw=png((32, 16)))]) as get:
+            code, out = self.run_cli('--prompt', 'edit', '--image', str(a), '--image-extra', str(b), '--image-extra', str(c), '--size', '32x16')
         self.assertEqual(code, 0, out)
         self.assertEqual(post.call_args.args[0], p.NBILITY + '/images/edits')
         fields = post.call_args.kwargs['files']
