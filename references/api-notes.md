@@ -27,7 +27,7 @@
 | --set-text-model / --set-edit-model | 设置当前服务商长期偏好 |
 | --show-model-config | 查看两站独立偏好 |
 | --check-config / --list-models | 本地配置检查 / 只读模型查询 |
-| --size | auto 或宽x高；默认静态 3840x2160、GIF/SVG auto；最长边 3840、总像素 8294400 |
+| --size | auto 或宽x高；默认静态 3840x2160、GIF/SVG auto；显式宽高均为正整数及 16 的倍数，最长边 ≤3840、总像素 ≤8294400 |
 | --quality | auto/high/medium/low，默认 high |
 | --background | auto/transparent/opaque，默认 auto |
 | --output_format / --output-format | png/jpeg/webp/gif/svg；默认保留真实静态编码；GIF/SVG 原生输出 |
@@ -38,8 +38,10 @@
 | --list-tasks / --resume [LOCAL_ID] | 查看本地任务及恢复，无新 POST |
 | --resume-task NBILITY_TASK_ID | 本地记录缺失时通过原服务端 ID 恢复 |
 | --poll-timeout | 异步查询上限（秒），默认 1800 |
-| --dry-run | 参数校验，输出脱敏请求体，不发送生成请求 |
+| --dry-run | 与正式生成共用本地参数（含尺寸）校验，输出脱敏请求体，不发送生成请求 |
 | --allow-untested-native-edit | 仅供明确确认的 GIF/SVG 参考图编辑实测；日常不启用 |
+
+两站统一在创建任务及提交前校验显式输出尺寸；`auto` 保持可用。此校验不限制参考图片原始尺寸或服务端实际输出尺寸。
 
 模型偏好仍使用 `.panghu-image-models.json`，原顶层字段保留，`nbility` 对象保存对应独立偏好。任务数据库在 `.tasks/` 中，不应提交 Git。
 
@@ -48,7 +50,6 @@
 - 文生图：POST `https://api.ace.324567.xyz/openai/images/generations`，JSON。
 - 图生图/编辑：POST `https://api.ace.324567.xyz/openai/images/edits`，multipart/form-data。
 - 认证 `Authorization: Bearer <PANGHU_API_KEY>`；保留原 `n: "1"`、`response_format: "url"`、`background`、`output_format` 与 `moderation` 参数。
-- 自定义尺寸宽高须为 16 的倍数，最长边不超过 3840，总像素不超过 8294400。
 - 同步提交读取超时 1800 秒；返回 `success: true` 与 `data` 图片列表，附带可选 `elapsed/cost/usage/task_id`。不假定同步超时即失败；不支持远程任务查询，已保存的 URL 或 Base64 结果可恢复下载。
 
 ## 多图上传与错误处理

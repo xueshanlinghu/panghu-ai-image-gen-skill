@@ -1,4 +1,4 @@
-# 胖狐 AI 图片生成技能 v2.0.1
+# 胖狐 AI 图片生成技能 v2.0.2
 
 Hermes Agent 图片生成 Skill，支持 Nbility 主站与胖狐 AI 备用站。文生图默认 GPT Image 2.6 Flare，图生图默认 GPT Image 2.6 Sunburst。支持 4K、透明背景、多图参考、原生 GIF/SVG、异步任务及恢复。保留 v1.4.1 的模型偏好和命令入口。
 
@@ -7,11 +7,14 @@ Hermes Agent 图片生成 Skill，支持 Nbility 主站与胖狐 AI 备用站。
 Python 3.9+，Windows / macOS / Linux。
 
 ```bash
+mkdir -p ~/.hermes/skills/media/
 cd ~/.hermes/skills/media/
-git clone https://github.com/xueshanlinghu/panghu-ai-image-gen-skill.git
+git clone https://github.com/xueshanlinghu/panghu-ai-image-gen-skill.git panghu-ai-image-gen-skill
 cd panghu-ai-image-gen-skill
 pip install -r requirements.txt
 ```
+
+安装目录统一为 `~/.hermes/skills/media/panghu-ai-image-gen-skill/`，与 GitHub 仓库名一致。`SKILL.md` 中的 `name: panghu-ai-image-gen` 是内部技能标识，继续保留以兼容已有安装，无需将目录重命名。Windows 用户使用对应的用户目录。
 
 从 `.env.example` 复制出 `.env`（Windows PowerShell 可用 `Copy-Item .env.example .env`），填写真实 Key：
 
@@ -63,6 +66,8 @@ python scripts/generate.py --resume-task NBILITY_TASK_ID
 ```
 
 `--provider auto` 默认优先 Nbility；`--no-fallback` 可禁止单次故障切换。仅在明确受理前拒绝且备用站兼容时切换，任何超时、未知状态、已取得任务 ID、内容审核拒绝或下载失败都不会触发重复生成。用户指定 2.6、GIF 或 SVG 时不会自动降级为 2.5/位图。详情见 [API 说明](references/api-notes.md)。
+
+显式指定输出尺寸时，两个站点均要求宽高为正整数且为 16 的倍数、最长边 ≤3840、总像素 ≤8294400；`--dry-run` 和正式生成共用本地校验，非法尺寸不会提交生成请求。`size=auto` 保持可用，参考图和服务端实际返回尺寸不受这项请求校验限制。
 
 普通静态图片默认 3840x2160 + high；实测服务端有 2 像素偏差时保留原尺寸。需要精确像素可使用 `--exact-size`（比例偏差超过 1% 时不强制拉伸）。GIF/SVG 默认 `size=auto`；GIF 的多个返回文件会全部保存。SVG 仅保存通过保守安全检查的静态矢量内容。GIF/SVG 的参考图编辑输出尚未实测，默认不启用。
 

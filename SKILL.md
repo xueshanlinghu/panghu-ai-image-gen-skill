@@ -3,14 +3,14 @@ name: panghu-ai-image-gen
 description: "当用户需要AI画图、文生图、图生图、修改图片、多图参考、4K高清图片、透明背景、GIF动图或SVG矢量图时使用。默认对接Nbility GPT Image 2.6 Flare/Sunburst，兼容胖狐AI备用接口及GPT Image 2/2.5。支持异步任务恢复和安全站点切换，面向小白用户。"
 license: MIT
 metadata:
-  version: v2.0.1
+  version: v2.0.2
   author: 雪山凌狐
   hermes:
     tags: [图片生成, AI绘图, GPT-Image-2.6, Nbility, 胖狐AI, 文生图, 图生图, 多图参考, 4K, GIF, SVG]
     related_skills: [comfyui]
 ---
 
-# 胖狐 AI 图片生成技能 v2.0.1
+# 胖狐 AI 图片生成技能 v2.0.2
 
 ## 核心交互规则
 
@@ -48,6 +48,8 @@ Nbility 另支持 GPT Image 2、2.5 Flare/Sunburst 和 2.6 基础模型，实际
 - 竖版海报/小红书：2448x3264；方形头像/贴纸：2880x2880。
 - 透明背景 Logo/贴纸：适当尺寸 + `--background transparent`，JPEG 自动改用 PNG。
 - GIF/SVG：`--size auto`，分别用 `--output_format gif/svg`。保留原生文件，不转换成静态位图；GIF 若返回多版本，全部保存，优先展示尺寸较大的版本。SVG 通过保守安全检查后才发送；不执行含脚本、外部资源或不安全元素的 SVG。
+
+显式指定输出尺寸时，宽高均须为正整数且为 16 的倍数，最长边不超过 3840，总像素不超过 8294400；两个站点在 dry-run 和正式生成前统一校验。非法尺寸不提交、不自动改尺寸；按用户要求调整为合法尺寸后再生成。`size=auto` 不受数值校验限制，参考图及服务端实际输出尺寸不套用此请求限制。
 
 用户未指定尺寸时无需反复确认。4K 实测返回 3838x2160，保留实际结果并告知偏差；仅用户明确要求精确尺寸时使用 `--exact-size` 在比例接近时本地调整。不要因微小偏差重复付费生成。实际文件编码决定扩展名；显式静态格式请求可在本地转换。不要把长提示词机械截断为 1000 字符（已实测 1360 字符通过）；超长被明确拒绝时由 Agent 保留原意精简，确认原任务未被接受后再提交。
 
