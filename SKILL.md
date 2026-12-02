@@ -3,14 +3,14 @@ name: panghu-ai-image-gen
 description: "当用户需要AI画图、文生图、图生图、修改图片、多图参考、4K高清图片、透明背景、GIF动图或SVG矢量图时使用。默认对接Nbility GPT Image 2.6 Flare/Sunburst，兼容胖狐AI备用接口及GPT Image 2/2.5。支持异步任务恢复和安全站点切换，面向小白用户。"
 license: MIT
 metadata:
-  version: v2.0.0
+  version: v2.0.1
   author: 雪山凌狐
   hermes:
     tags: [图片生成, AI绘图, GPT-Image-2.6, Nbility, 胖狐AI, 文生图, 图生图, 多图参考, 4K, GIF, SVG]
     related_skills: [comfyui]
 ---
 
-# 胖狐 AI 图片生成技能 v2.0.0
+# 胖狐 AI 图片生成技能 v2.0.1
 
 ## 核心交互规则
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.0.1
+
+- 修复错误响应处理中的 f-string 引号嵌套语法问题，恢复 Python 3.9–3.11 兼容性。
+- 新增错误码清洗、截断及未知错误回归测试，保留原有安全切换判断。
+- 新增 Python 3.9–3.12 CI 兼容性矩阵，检查全部脚本编译、CLI 启动及离线回归。
+
 ## v2.0.0 — Nbility provider upgrade
 
 - 新增 Nbility 主站，普通分组 API Key，默认文生图 2.6 Flare、图生图 2.6 Sunburst。

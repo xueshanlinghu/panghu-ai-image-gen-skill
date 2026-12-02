@@ -182,7 +182,8 @@ class Provider:
             return {'task_id': str(tid) if tid else None, 'images': imgs, 'meta': {k: obj[k] for k in ('elapsed', 'cost', 'usage') if k in obj}}
         code, _ = error_details(obj)
         safe = explicit_rejection(r.status_code, obj)
-        raise ProviderError(f'提交未完成（HTTP {r.status_code}，错误码 {re.sub(r'[^A-Za-z0-9_.-]', '_', code[:80]) or "unknown"}）', safe_switch=safe)
+        safe_code = re.sub(r'[^A-Za-z0-9_.-]', '_', code[:80]) or 'unknown'
+        raise ProviderError(f'提交未完成（HTTP {r.status_code}，错误码 {safe_code}）', safe_switch=safe)
 
     def query(self, tid):
         if self.name != 'nbility':

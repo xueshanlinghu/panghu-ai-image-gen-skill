@@ -1,4 +1,4 @@
-# 胖狐 AI 图片生成技能 v2.0.0
+# 胖狐 AI 图片生成技能 v2.0.1
 
 Hermes Agent 图片生成 Skill，支持 Nbility 主站与胖狐 AI 备用站。文生图默认 GPT Image 2.6 Flare，图生图默认 GPT Image 2.6 Sunburst。支持 4K、透明背景、多图参考、原生 GIF/SVG、异步任务及恢复。保留 v1.4.1 的模型偏好和命令入口。
 
@@ -68,7 +68,7 @@ python scripts/generate.py --resume-task NBILITY_TASK_ID
 
 ## 测试
 
-离线测试不需要 Key、不会发起真实请求：
+离线测试不需要 Key、不会发起真实请求。GitHub Actions 对 Python 3.9、3.10、3.11、3.12 执行语法检查、CLI 启动及回归测试：
 
 ```bash
 python -m unittest discover -s tests -v

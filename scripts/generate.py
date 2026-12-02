@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hermes image skill v2.0.0: two providers, durable recovery, safe failover."""
+"""Hermes image skill v2.0.1: two providers, durable recovery, safe failover."""
 import argparse
 import hashlib
 from email.utils import parsedate_to_datetime
