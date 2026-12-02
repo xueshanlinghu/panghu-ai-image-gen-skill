@@ -3,8 +3,13 @@
 *.env
 !.env.example
 
-# 每个安装实例的模型偏好
+# 每个安装实例的模型偏好与私有任务记录
 .panghu-image-models.json
+.tasks/
+live-test-results/
+*.sqlite3
+*.sqlite3-*
+*.part
 
 # 生成结果目录
 生成结果/
@@ -15,6 +20,7 @@ results/
 *.jpeg
 *.webp
 *.gif
+*.svg
 
 # Python缓存
 __pycache__/

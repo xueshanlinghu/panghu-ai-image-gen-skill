@@ -1,0 +1,179 @@
+{
+  "4k": {
+    "code": "success",
+    "message": "success",
+    "data": {
+      "action": "generations",
+      "data": {
+        "image_urls": [
+          "https://cdn.nbility.ai/fixture/4k/0.png"
+        ],
+        "model": "gpt-image-2-6-flare",
+        "request_id": "fixture_4k"
+      },
+      "finish_time": 1796177336,
+      "image_urls": [
+        "https://cdn.nbility.ai/fixture/4k/0.png"
+      ],
+      "progress": "100%",
+      "result_url": "https://cdn.nbility.ai/fixture/4k/0.png",
+      "start_time": 1796177307,
+      "status": "succeeded",
+      "status_raw": "SUCCESS",
+      "submit_time": 1796177307,
+      "task_id": "task_fixture_4k"
+    }
+  },
+  "edit": {
+    "code": "success",
+    "message": "success",
+    "data": {
+      "action": "edits",
+      "data": {
+        "image_urls": [
+          "https://cdn.nbility.ai/fixture/edit/0.png"
+        ],
+        "model": "gpt-image-2-6-sunburst",
+        "request_id": "fixture_edit"
+      },
+      "finish_time": 1796177361,
+      "image_urls": [
+        "https://cdn.nbility.ai/fixture/edit/0.png"
+      ],
+      "progress": "100%",
+      "result_url": "https://cdn.nbility.ai/fixture/edit/0.png",
+      "start_time": 1796177343,
+      "status": "succeeded",
+      "status_raw": "SUCCESS",
+      "submit_time": 1796177343,
+      "task_id": "task_fixture_edit"
+    }
+  },
+  "multi": {
+    "code": "success",
+    "message": "success",
+    "data": {
+      "action": "edits",
+      "data": {
+        "image_urls": [
+          "https://cdn.nbility.ai/fixture/multi/0.png"
+        ],
+        "model": "gpt-image-2-6-sunburst",
+        "request_id": "fixture_multi"
+      },
+      "finish_time": 1796177399,
+      "image_urls": [
+        "https://cdn.nbility.ai/fixture/multi/0.png"
+      ],
+      "progress": "100%",
+      "result_url": "https://cdn.nbility.ai/fixture/multi/0.png",
+      "start_time": 1796177367,
+      "status": "succeeded",
+      "status_raw": "SUCCESS",
+      "submit_time": 1796177367,
+      "task_id": "task_fixture_multi"
+    }
+  },
+  "transparent": {
+    "code": "success",
+    "message": "success",
+    "data": {
+      "action": "generations",
+      "data": {
+        "image_urls": [
+          "https://cdn.nbility.ai/fixture/transparent/0.png"
+        ],
+        "model": "gpt-image-2-6-flare",
+        "request_id": "fixture_transparent"
+      },
+      "finish_time": 1796177427,
+      "image_urls": [
+        "https://cdn.nbility.ai/fixture/transparent/0.png"
+      ],
+      "progress": "100%",
+      "result_url": "https://cdn.nbility.ai/fixture/transparent/0.png",
+      "start_time": 1796177402,
+      "status": "succeeded",
+      "status_raw": "SUCCESS",
+      "submit_time": 1796177402,
+      "task_id": "task_fixture_transparent"
+    }
+  },
+  "gif": {
+    "code": "success",
+    "message": "success",
+    "data": {
+      "action": "generations",
+      "data": {
+        "image_urls": [
+          "https://cdn.nbility.ai/fixture/gif/0.gif",
+          "https://cdn.nbility.ai/fixture/gif/1.gif"
+        ],
+        "model": "gpt-image-2-6-flare",
+        "request_id": "fixture_gif"
+      },
+      "finish_time": 1796177490,
+      "image_urls": [
+        "https://cdn.nbility.ai/fixture/gif/0.gif",
+        "https://cdn.nbility.ai/fixture/gif/1.gif"
+      ],
+      "progress": "100%",
+      "result_url": "https://cdn.nbility.ai/fixture/gif/0.gif,https://cdn.nbility.ai/fixture/gif/1.gif",
+      "start_time": 1796177430,
+      "status": "succeeded",
+      "status_raw": "SUCCESS",
+      "submit_time": 1796177430,
+      "task_id": "task_fixture_gif"
+    }
+  },
+  "svg": {
+    "code": "success",
+    "message": "success",
+    "data": {
+      "action": "generations",
+      "data": {
+        "image_urls": [
+          "https://cdn.nbility.ai/fixture/svg/0.svg"
+        ],
+        "model": "gpt-image-2-6-flare",
+        "request_id": "fixture_svg"
+      },
+      "finish_time": 1796177513,
+      "image_urls": [
+        "https://cdn.nbility.ai/fixture/svg/0.svg"
+      ],
+      "progress": "100%",
+      "result_url": "https://cdn.nbility.ai/fixture/svg/0.svg",
+      "start_time": 1796177492,
+      "status": "succeeded",
+      "status_raw": "SUCCESS",
+      "submit_time": 1796177492,
+      "task_id": "task_fixture_svg"
+    }
+  },
+  "long": {
+    "code": "success",
+    "message": "success",
+    "data": {
+      "action": "generations",
+      "data": {
+        "image_urls": [
+          "https://cdn.nbility.ai/fixture/long/0.png"
+        ],
+        "model": "gpt-image-2-6-flare",
+        "request_id": "fixture_long"
+      },
+      "finish_time": 1796177546,
+      "image_urls": [
+        "https://cdn.nbility.ai/fixture/long/0.png"
+      ],
+      "progress": "100%",
+      "result_url": "https://cdn.nbility.ai/fixture/long/0.png",
+      "start_time": 1796177516,
+      "status": "succeeded",
+      "status_raw": "SUCCESS",
+      "submit_time": 1796177516,
+      "task_id": "task_fixture_long"
+    }
+  }
+}
