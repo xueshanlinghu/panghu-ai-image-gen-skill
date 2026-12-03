@@ -127,10 +127,44 @@ class Regression(unittest.TestCase):
             get.assert_not_called()
             self.assertFalse(g.TASKS.exists())
 
+    def test_nbility_size_limits_rejected_without_network(self):
+        invalid = [('768x768', '655360'), ('2048x640', '3:1'), ('640x2048', '3:1')]
+        reference = self.root / 'ref.png'
+        reference.write_bytes(png())
+        with patch('providers.requests.post') as post, patch('providers.requests.get') as get:
+            for provider in ('nbility', 'auto'):
+                for image in ([], ['--image', str(reference)]):
+                    for mode in ([], ['--dry-run']):
+                        for size, error in invalid:
+                            with self.subTest(provider=provider, image=bool(image), dry_run=bool(mode), size=size):
+                                code, out = self.run_cli('--provider', provider, '--prompt', 'test',
+                                                         '--size', size, *image, *mode)
+                                self.assertEqual(code, 1, out)
+                                self.assertIn(error, out)
+            post.assert_not_called()
+            get.assert_not_called()
+            self.assertFalse(g.TASKS.exists())
+
+    def test_panghu_keeps_its_existing_size_rules(self):
+        with patch.dict(os.environ, {'NBILITY_API_KEY': ''}), patch('providers.requests.post') as post:
+            for provider in ('panghu', 'auto'):
+                for size in ('768x768', '2048x640', '640x2048', '16x16', '3840x16'):
+                    with self.subTest(provider=provider, size=size):
+                        args = ['--prompt', 'test', '--size', size, '--dry-run']
+                        if provider == 'panghu':
+                            args.extend(['--provider', provider])
+                        code, out = self.run_cli(*args)
+                        self.assertEqual(code, 0, out)
+                        result = json.loads(out[out.index('{'):])
+                        self.assertEqual(result['provider'], 'panghu')
+                        self.assertEqual(result['payload']['size'], size)
+            post.assert_not_called()
+
     def test_valid_request_size_boundaries(self):
         valid = [('3840x2160', '3840x2160'), ('2160x3840', '2160x3840'),
                  ('2880x2880', '2880x2880'), ('2448x3264', '2448x3264'),
-                 ('16x16', '16x16'), ('3840x16', '3840x16'),
+                 ('1024x640', '1024x640'), ('1920x640', '1920x640'),
+                 ('640x1920', '640x1920'), ('2048x1152', '2048x1152'),
                  ('1024×1024', '1024x1024'), ('1024X1024', '1024x1024'),
                  ('auto', 'auto')]
         with patch('providers.requests.post') as post, patch('providers.requests.get') as get:
@@ -160,7 +194,7 @@ class Regression(unittest.TestCase):
     def test_static_generation_and_resume(self):
         url = 'https://cdn.example.com/x.png'
         with patch('providers.requests.post', return_value=submitted('task_a')) as post, patch('providers.requests.get', side_effect=[succeeded('task_a', [url]), response(200, raw=png())]) as get:
-            code, out = self.run_cli('--prompt', 'fox', '--size', '16x16')
+            code, out = self.run_cli('--prompt', 'fox', '--size', '1024x640')
         self.assertEqual(code, 0, out)
         self.assertEqual(post.call_count, 1)
         self.assertEqual(post.call_args.kwargs['json']['model'], 'gpt-image-2-6-flare')
@@ -179,7 +213,7 @@ class Regression(unittest.TestCase):
         for path in (a, b, c):
             Image.new('RGB', (24, 16), 'white').save(path)
         with patch('providers.requests.post', return_value=submitted('task_edit')) as post, patch('providers.requests.get', side_effect=[succeeded('task_edit', ['https://cdn.example.com/e.png']), response(200, raw=png((32, 16)))]) as get:
-            code, out = self.run_cli('--prompt', 'edit', '--image', str(a), '--image-extra', str(b), '--image-extra', str(c), '--size', '32x16')
+            code, out = self.run_cli('--prompt', 'edit', '--image', str(a), '--image-extra', str(b), '--image-extra', str(c), '--size', '1024x640')
         self.assertEqual(code, 0, out)
         self.assertEqual(post.call_args.args[0], p.NBILITY + '/images/edits')
         fields = post.call_args.kwargs['files']
@@ -200,7 +234,7 @@ class Regression(unittest.TestCase):
 
     def test_safe_fallback(self):
         with patch('providers.requests.post', side_effect=[response(401, {'error': {'code': 'invalid_api_key'}}), panghu_result()]) as post, patch('providers.requests.get', return_value=response(200, raw=png())):
-            code, out = self.run_cli('--prompt', 'fox', '--size', '16x16')
+            code, out = self.run_cli('--prompt', 'fox', '--size', '1024x640')
         self.assertEqual(code, 0, out)
         self.assertEqual(post.call_count, 2)
         self.assertEqual(post.call_args_list[0].kwargs['headers']['Authorization'], 'Bearer mock-nbility-key')
@@ -222,7 +256,7 @@ class Regression(unittest.TestCase):
         ]
         for first, extra in variants:
             with self.subTest(extra=extra, first=first), patch('providers.requests.post', side_effect=[first]) as post:
-                code, out = self.run_cli('--prompt', 'fox', '--size', '16x16', *extra)
+                code, out = self.run_cli('--prompt', 'fox', '--size', '1024x640', *extra)
                 self.assertEqual(code, 1, out)
                 self.assertEqual(post.call_count, 1)
 
@@ -265,7 +299,7 @@ class Regression(unittest.TestCase):
     def test_refresh_expired_cdn(self):
         old, new = 'https://cdn.example.com/old.png', 'https://cdn.example.com/new.png'
         with patch('providers.requests.post', return_value=submitted('task_exp')) as post, patch('providers.requests.get', side_effect=[succeeded('task_exp', [old]), response(404), succeeded('task_exp', [new]), response(200, raw=png())]):
-            code, out = self.run_cli('--prompt', 'image', '--size', '16x16')
+            code, out = self.run_cli('--prompt', 'image', '--size', '1024x640')
         self.assertEqual(code, 0, out)
         self.assertEqual(post.call_count, 1)
         self.assertEqual(self.job()['results'][0]['url'], new)
@@ -295,7 +329,7 @@ class Regression(unittest.TestCase):
         b64 = base64.b64encode(raw).decode()
         body = {'data': [{'b64_json': b64}]}
         with patch('providers.requests.post', return_value=response(200, body)), patch('providers.requests.get') as get:
-            code, out = self.run_cli('--prompt', 'transparent', '--size', '16x16', '--background', 'transparent', '--no-save')
+            code, out = self.run_cli('--prompt', 'transparent', '--size', '1024x640', '--background', 'transparent', '--no-save')
         self.assertEqual(code, 0, out)
         get.assert_not_called()
         self.assertEqual(self.job()['outputs'][0]['alpha_min'], 0)
@@ -327,7 +361,7 @@ class Regression(unittest.TestCase):
 
     def test_poll_error_then_resume_get_only(self):
         with patch('providers.requests.post', return_value=submitted('task_pending')) as post, patch('providers.requests.get', side_effect=requests.ReadTimeout('temporary')) as get:
-            code, out = self.run_cli('--prompt', 'fox', '--size', '16x16')
+            code, out = self.run_cli('--prompt', 'fox', '--size', '1024x640')
         self.assertEqual(code, 1, out)
         self.assertEqual(post.call_count, 1)
         self.assertEqual(get.call_count, 3)

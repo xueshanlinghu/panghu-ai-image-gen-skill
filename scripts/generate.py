@@ -155,6 +155,12 @@ def validate_request(args, model):
 def check_provider_request(provider, req):
     if not supported(provider, req['model'], req['format']):
         raise ValueError(f'{provider} 不支持指定模型或输出格式：{req["model"]} / {req["format"]}')
+    if provider == 'nbility' and req['size'] != 'auto':
+        width, height = map(int, req['size'].split('x'))
+        if width * height < 655_360:
+            raise ValueError('Nbility 总像素不能低于 655360，请增大尺寸后再提交')
+        if max(width, height) > 3 * min(width, height):
+            raise ValueError('Nbility 最长边与最短边的比例不能超过 3:1，请调整尺寸后再提交')
     if provider == 'panghu':
         if len(req['prompt']) > 32000:
             raise ValueError('胖狐 AI 提示词超过 32000 字符，请保留原意后精简')
